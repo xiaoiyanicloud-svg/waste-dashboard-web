@@ -1,10 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { catalogSchema, decode, fieldNames, pages, pickValue, groups, lines, shifts } from '../src/data/contract.ts'
-import { createSource } from '../src/data/client.ts'
-import { sampleBoard, sampleCatalog } from '../src/data/sample.ts'
-import { defaults, parseRoute, routeFor, queryFor, validPeriod, dayCount } from '../src/data/route.ts'
-import { range, segments, evenlySpaced, parts } from '../src/ui/geometry.ts'
+import { catalogSchema, decode, fieldNames, pages, pickValue, groups, lines, shifts } from '../src/services/contract.ts'
+import { ADAPTER_REGISTRY, createSource, decodeEnvelopeToSnapshot } from '../src/services/index.ts'
+import { resolveAppConfig } from '../src/config/appConfig.ts'
+import { sampleBoard, sampleCatalog } from '../src/mocks/sampleData.ts'
+import { defaults, parseRoute, routeFor, queryFor, validPeriod, dayCount } from '../src/utils/route.ts'
+import { range, segments, evenlySpaced, parts } from '../src/charts/geometry.ts'
+import { buildTwinModel } from '../src/scene/model.ts'
 
 test('01 原型 29 个展示项与接入字段双向一致',()=>{
   assert.deepEqual(pages.map(p=>fieldNames(p).length),[10,11,8])
@@ -245,4 +247,44 @@ test('17 区分 401/403/SSO 跳转并安全透传请求编号',async(t)=>{
   await assert.rejects(source.catalog(signal),/会话已过期或接口发生跳转，请刷新重新登录/)
   reply=()=>new Response(null,{status:503,headers:{'x-correlation-id':'corr-503'}})
   await assert.rejects(source.catalog(signal),/接口请求失败（503）（编号：corr-503）/)
+})
+test('18 分层配置优先级（runtime > env > defaults）与非法运行时配置严格透传',()=>{
+  assert.deepEqual(resolveAppConfig(undefined,{}),{mode:'mock'})
+  assert.deepEqual(
+    resolveAppConfig(undefined,{VITE_DATA_MODE:'http',VITE_API_BASE:'/proxy/api',VITE_API_TIMEOUT_MS:'8000'}),
+    {mode:'http',apiBase:'/proxy/api',timeoutMs:8000}
+  )
+  const runtime={mode:'http',apiBase:'/prod/v1',timeoutMs:15000}
+  assert.equal(resolveAppConfig(runtime,{VITE_DATA_MODE:'mock',VITE_API_BASE:'/env/v1'}),runtime)
+  const badRuntime={mode:'broken'}
+  assert.equal(resolveAppConfig(badRuntime,{VITE_DATA_MODE:'mock'}),badRuntime)
+  assert.throws(()=>createSource(resolveAppConfig(badRuntime,{VITE_DATA_MODE:'mock'})))
+})
+test('19 数据源懒加载 mock、http 隔离及预留扩展适配器注册表',async()=>{
+  const kinds=ADAPTER_REGISTRY.map(item=>item.kind)
+  assert.deepEqual(kinds,['mock','http','database','excel','mes'])
+  assert.deepEqual(ADAPTER_REGISTRY.filter(item=>item.status==='active').map(item=>item.kind),['mock','http'])
+  const packet=sampleBoard('solid',defaults)
+  const decoded=decodeEnvelopeToSnapshot('solid',packet)
+  assert.deepEqual(decoded.issues,{})
+  assert.equal(decoded.values.monthlyWeight.weightKg,9176.6)
+  const mock=createSource({mode:'mock'})
+  const snap=await mock.board('solid',defaults,new AbortController().signal)
+  assert.equal(snap.values.categoryCount,12)
+  assert.equal(snap.values.wasteLast30Days.labels[0],'2026-11-16')
+})
+test('20 3D 数字孪生纯模型 buildTwinModel 与固废账本口径闭合',()=>{
+  const {values}=decode('solid',sampleBoard('solid',defaults))
+  const model=buildTwinModel(values)
+  assert.equal(model.hasTotal,true)
+  assert.equal(model.total,9176.6)
+  assert.equal(model.paidKg,4666.6)
+  assert.equal(model.recKg,4510.0)
+  assert.equal(model.cats.length,12)
+  assert.equal(model.depts.length,4)
+  assert.equal(Math.round(model.depts.reduce((s,d)=>s+d.weightKg,0)*10),91766)
+  assert.equal(model.chips?.id,'chips')
+  assert.ok(model.chipsPaidShare>80&&model.chipsPaidShare<85)
+  assert.equal(model.dailyValues.length,30)
+  assert.ok(model.avg7d>0)
 })

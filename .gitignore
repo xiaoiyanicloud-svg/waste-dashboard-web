@@ -4,4 +4,7 @@ artifacts/
 *.log
 *.local
 .env*
+!.env.example
+!.env.development
+!.env.production
 .DS_Store

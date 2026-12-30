@@ -1,6 +1,6 @@
 {
   "name": "waste-dashboard",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "百事薯片 · 固废、产线浪费与 Scrap 明细看板",
@@ -8,14 +8,17 @@
     "node": ">=22.18.0"
   },
   "scripts": {
+    "dev": "vite",
     "check": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
-    "build": "npm run check && node tools/build.mjs",
+    "contract": "node tools/contract.mjs",
+    "build": "npm run check && vite build",
+    "build:offline": "npm run check && node tools/build-offline.mjs",
     "preview": "node tools/preview.mjs",
-    "dev": "node tools/build.mjs --watch",
+    "preview:vite": "vite preview",
     "test:browser": "node tests/browser.mjs",
-    "verify": "npm run test && npm run contract && npm run build && npm run test:browser",
-    "contract": "node tools/contract.mjs"
+    "report": "node tools/report.mjs",
+    "verify": "npm run test && npm run contract && npm run build && npm run build:offline && npm run test:browser"
   },
   "dependencies": {
     "react": "^19.2.4",
@@ -25,9 +28,11 @@
   "devDependencies": {
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "typescript": "~5.9.3",
+    "@vitejs/plugin-react": "^6.4.0",
+    "axe-core": "^4.10.3",
     "esbuild": "0.28.2",
     "playwright-core": "^1.56.1",
-    "axe-core": "^4.10.3"
+    "typescript": "~5.9.3",
+    "vite": "^8.4.6"
   }
 }

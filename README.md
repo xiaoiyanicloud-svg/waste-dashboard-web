@@ -1,45 +1,49 @@
-# 浪费统计看板 · 百事（PepsiCo Smart Dashboard）
+# 浪费统计看板 · 百事（v2.0.0 模块化 Web 应用）
 
-基于《浪费统计看板设计 1.pptx》三页原型开发的独立赛博未来科技风前端看板（保留百事食品品牌配色与全套 29 项原子功能能力：固废分析 10 项、产线浪费管理 11 项、产线 Scrap 明细 8 项）。
+基于《浪费统计看板设计 1.pptx》三页原型开发的百事食品赛博科技风前端看板（React 19 + TypeScript + Vite 8 标准工程，完整保留 3 页 29 项原子功能、百事官方 2025 Logo、3D 数字孪生与全口径勾稽逻辑）。
 
-## 特色亮点
+## 核心特性
 
-- **百事食品 × 旗舰级钛黑钴蓝视觉**：三层深邃表面、镜面高光顶边、品牌四色微灯带、航空级双圈刻度圆环、渐变高光柱体与激光细线折线图，全视口自适应（`320px` ~ `2560px`）。
-- **智慧固废 3D 决策中枢**（`src/ui/TwinCore.tsx`）：零依赖原生 HiDPI HTML5 `<canvas>` 3D 渲染引擎，100% 离线/CSP 安全，无 WebGL 兼容性风险。
-  - 三种交互模式：**`全域孪生`**（四大厂区建筑群、筒仓/立库翼楼、激光扫描切面、PCB 光脉与彗尾管道）、**`价值博弈`**（付费处置 vs 变卖回收对比 + `废薯片 ›` 目标锁定下钻）、**`12类星环`**（12 类物料 3D 环形矩阵）。
-  - 双层多面体量子核（外层二十面体晶格 + 内层八面体金核 + 三环陀螺仪光珠）、36 段 3D 地面比例环、外围遥测与实时方位雷达小地图。
-  - 支持拖曳 360° 旋转、滚轮缩放、点击节点锁定自动聚焦、方向键微调视角、`r` 键/按钮复位、`暂停/开启巡航`，并遵循 `prefers-reduced-motion`。
-- **全口径闭合演示账本**（`sample-v2-reconciled`）：全厂 30 天 `9,176.6 kg` 严格闭合（付费 `4,666.6` + 回收 `4,510.0`、`MTD 环保 + 回收 = 近 15 天`、`TOP3` 源自真实排行前 3、`PCS0 + STAX-1 = 全厂`、工序合计 = 30 天废薯片、趋势图使用真实时间窗口、瀑布图分项 = 总计且 `ALL` 为三班加权平均），同时保留原稿 `部门1–部门4` MTD 标签。
-- **各工段浪费双模式**：默认从 `0%` 基线起算的 **`对比柱图`**，标题栏可一键切换回带 `+` 增量与虚线基线的 **`累加瀑布`**。
+- **模块化工程架构**：按 `app/`、`pages/`、`components/`、`charts/`、`scene/`、`services/`、`mocks/`、`config/`、`types/`、`utils/`、`styles/`、`assets/` 分层解耦，支持本地 HMR 开发、内容哈希构建、`version.json` 版本追踪、Nginx/IIS 部署与平滑回滚。
+- **模拟与真实接口严格隔离**：模拟账本独立位于 `src/mocks/`，通过动态 `import()` 拆分为异步 chunk；切换 `mode: "http"` 后浏览器不会请求模拟数据 chunk，也绝不回退演示数据。同时在 `src/services/adapters.ts` 预留数据库（经后端 BFF）、Excel 导入与 MES / 生产系统扩展协议。
+- **智慧固废 3D 决策中枢**（`src/scene/`）：零依赖 HiDPI HTML5 `<canvas>` 3D 渲染引擎，已由原单文件拆解为 6 个高内聚模块（`types` / `math` / `model` / `primitives` / `renderer` / `TwinCore`），支持 **`全域孪生`**、**`价值博弈`**、**`12类废料`** 三模式（已移除 `AI 诊断`）、拖曳旋转、缩放、锁定聚焦、键盘操控与 `prefers-reduced-motion`。
+- **视觉与品牌保持零变更**：钛黑钴蓝赛博科技主题、3×3 `solid-grid` 布局、标题 `浪费统计看板 · 百事`、本地内嵌官方 2025 `PEP_BIG.svg` 矢量 Logo 与 favicon，覆盖 `320px` ~ `2560px` 全视口自适应。
+- **全口径闭合模拟账本**（`sample-v2-reconciled`）：默认窗口 `2026-11-16 ~ 2026-12-15`（MTD `12/01 ~ 12/15`），全厂 30 天 `9,176.6 kg` 严格勾稽闭合（付费 `4,666.6` + 回收 `4,510.0`、`PCS0 + STAX-1 = 全厂`、`TOP3` 对应真实排行前 3、瀑布图分项 = 总计且 `ALL` 为三班加权平均）。
 
-## 如何使用
+## 交付文件与入口
 
-- 双击 **`浪费统计看板-百事.html`** 即可离线演示（内含页面、样式、3D 引擎与演示数据，无需联网或安装 Node.js）。
-- 打开 **`验收报告-百事.html`** 查阅 Chrome / Edge 双浏览器验收记录与实机截图。
-- 生产部署时将 `dist/` 下全部文件（带内容哈希的 `app.<hash>.js`、`app.<hash>.css`）放到同一静态站点目录，正式接口配置与安全响应头见 [接口说明](docs/API.md) 与 [部署说明](docs/DEPLOY.md)。
-- [OpenAPI 3.1 草案](docs/openapi.json) 与 [示例响应](docs/examples/) 由源码自动生成；[逐项对照](docs/SCOPE.md) 记录了原稿口径说明。
+- **生产静态产物**：运行 `npm run build` 生成 `dist/`（部署配置见 `deploy/nginx.conf`、`deploy/web.config`）。
+- **离线备用演示版**：双击 **`浪费统计看板-百事.html`**（由 `npm run build:offline` 生成的 IIFE 单文件，零外部请求）。
+- **升级前原版快照**：`legacy/浪费统计看板-百事-legacy.html`（只读归档，便于回退比对）。
+- **验收报告**：打开 **`验收报告-百事.html`** 查看双浏览器兼容性、性能指标、静态资源体积、对比度与实机截图。
 
-## 数据边界
+## 文档索引
 
-当前离线版内置数据为全口径自洽的模拟演示账本（仅用于展示、汇报与交互验证，不可用于生产、绩效、财务或环保结算）。切换至 `http` 模式后严格读取接口返回值或空值“—”，绝不回退演示数据。
+- [部署与安全配置](docs/DEPLOY.md)（Nginx / IIS、缓存、CSP、健康检查、发布与回滚）
+- [环境配置说明](docs/ENVIRONMENT.md)（`.env.*` 与 `config.js` 分层优先级）
+- [维护与升级指南](docs/MAINTENANCE.md)（目录职责、新增指标流程、常见排错）
+- [数据源接入指南](docs/DATA_INTEGRATION.md)（工厂数据库、Excel 台账、MES/生产系统）
+- [HTTP 接口说明](docs/API.md) | [OpenAPI 3.1 草案](docs/openapi.json) | [示例响应](docs/examples/) | [29 项逐项对照](docs/SCOPE.md)
 
-## 本地维护与验收
+## 本地开发与全量验收
 
 要求 Node.js `>= 22.18.0`。
 
 ```sh
 npm ci --ignore-scripts
-npm test
-npm run contract
-npm run build
-npm run test:browser
-node tools/report.mjs
-npm run preview
+npm run dev           # 启动 Vite 本地热更新开发服务器
+npm run check         # TypeScript 严格类型检查
+npm test              # 20 项契约、口稽、配置、适配器与 3D 纯模型单测
+npm run contract      # 生成 OpenAPI 3.1 草案、示例 JSON 与第三方许可声明
+npm run build         # 类型检查 + Vite 生产构建（输出 dist/ 与 version.json）
+npm run build:offline # 生成离线备用单文件 浪费统计看板-百事.html
+npm run test:browser  # Chrome + Edge 全量功能、容错、性能、mock 隔离与 132 组布局回归
+npm run report        # 更新 验收报告-百事.html
+npm run preview       # 以生产响应头与 /healthz 预览 dist/
 ```
 
-- `npm run check`：严格 TypeScript 检查（`tsc --noEmit`）
-- `npm test`：17 项数据契约与跨页全口径勾稽单测
-- `npm run build`：生成 `dist/` 与离线单文件 `浪费统计看板-百事.html`
-- `npm run test:browser`：Chrome + Edge 双浏览器离线、触控、HTTP 容错、CSP、无障碍、像素对比度及 22 视口 × 3 页（132 组）布局验收
+## 数据边界
+
+内置示例数据为全口径自洽的模拟演示账本，**严禁用于生产、绩效、财务或环保结算**。真实工厂接口、SSO 策略、业务命名/映射与品牌终审须在生产上线前由百事相关团队确认。
 
 第三方开源许可见 [THIRD-PARTY-NOTICES.txt](docs/THIRD-PARTY-NOTICES.txt)。

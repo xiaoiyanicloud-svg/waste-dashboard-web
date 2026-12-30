@@ -1,9 +1,9 @@
 // Fully reconciled demonstration dataset for the PepsiCo Cyber Smart Dashboard.
 // Every metric across Solid, Line, and Scrap views reconciles to the same 30-day ledger
 // (2026-11-16 ~ 2026-12-15, MTD 2026-12-01 ~ 2026-12-15). Synthetic figures only.
-import type { Catalog, Envelope, Filter, Matrix, Page, Waterfall } from './contract.ts'
-import { groups, shifts, setValue } from './contract.ts'
-import { dayCount } from './route.ts'
+import type { Catalog, Envelope, Filter, Matrix, Page, Waterfall } from '../types/waste.ts'
+import { groups, shifts, setValue } from '../services/contract.ts'
+import { dayCount } from '../utils/route.ts'
 
 const inspections = [
   ['film', '包装薄膜'], ['carton', '包装&塑料纸箱箱'], ['package','包装机浪费(皮包)'],
