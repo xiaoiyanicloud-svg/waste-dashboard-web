@@ -89,7 +89,13 @@ export default defineConfig(async ({ mode }) => {
         output: {
           entryFileNames: 'assets/[name]-[hash].js',
           chunkFileNames: 'assets/[name]-[hash].js',
-          assetFileNames: 'assets/[name]-[hash][extname]'
+          assetFileNames: 'assets/[name]-[hash][extname]',
+          codeSplitting: {
+            groups: [
+              { name: 'vendor-react', test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/, priority: 20 },
+              { name: 'vendor-zod', test: /node_modules[\\/]zod[\\/]/, priority: 15 }
+            ]
+          }
         }
       }
     }

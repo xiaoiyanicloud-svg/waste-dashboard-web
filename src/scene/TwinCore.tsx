@@ -31,15 +31,19 @@ export function TwinCore({ data, link }: { data: Board<'solid'>; link: string })
   const modelRef = useRef(model)
   modelRef.current = model
 
+  const applyModeCamera = (targetMode: Mode) => {
+    const c = camRef.current
+    c.tyaw = targetMode === 'matrix' ? -0.35 : -0.44
+    c.tpitch = targetMode === 'value' ? 0.34 : 0.42
+    c.tzoom = 1
+  }
+
   const resetView = () => {
     setLockedId(null)
     lockedIdRef.current = null
     setHovered(null)
     hoverIdRef.current = null
-    const c = camRef.current
-    c.tyaw = modeRef.current === 'matrix' ? -0.35 : -0.44
-    c.tpitch = modeRef.current === 'value' ? 0.34 : 0.42
-    c.tzoom = 1
+    applyModeCamera(modeRef.current)
   }
 
   useEffect(() => {
@@ -47,10 +51,7 @@ export function TwinCore({ data, link }: { data: Board<'solid'>; link: string })
     lockedIdRef.current = null
     setHovered(null)
     hoverIdRef.current = null
-    const c = camRef.current
-    c.tyaw = mode === 'matrix' ? -0.35 : -0.44
-    c.tpitch = mode === 'value' ? 0.34 : 0.42
-    c.tzoom = 1
+    applyModeCamera(mode)
   }, [mode])
 
   useEffect(() => {
@@ -61,7 +62,9 @@ export function TwinCore({ data, link }: { data: Board<'solid'>; link: string })
     if (!ctx) return
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
     let raf = 0, disposed = false
-    let t = 0, w = 0, h = 0
+    let t = 0, w = 0, h = 0, lastNow = 0
+    let pageVisible = !document.hidden
+    let inView = true
 
     const resize = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1)
@@ -72,19 +75,26 @@ export function TwinCore({ data, link }: { data: Board<'solid'>; link: string })
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
-    const render = () => {
+    const canAnimate = () => !reduce && !pausedRef.current && pageVisible && inView
+
+    const render = (now = performance.now()) => {
+      raf = 0
       if (disposed || w < 2 || h < 2) return
       const curLock = lockedIdRef.current
       const cam = camRef.current
-      const animating = !reduce && !pausedRef.current
+      const animating = canAnimate()
+      const dt = lastNow ? Math.min(0.05, Math.max(0, (now - lastNow) / 1000)) : 1 / 60
+      lastNow = animating ? now : 0
+      const step = dt * 60
+      const ease = reduce ? 1 : 1 - Math.pow(1 - 0.14, step)
 
       if (!dragRef.current.active && !hoverIdRef.current && !curLock && animating) {
-        cam.tyaw += 0.0022
+        cam.tyaw += 0.0022 * step
       }
       const yawDiff = Math.atan2(Math.sin(cam.tyaw - cam.yaw), Math.cos(cam.tyaw - cam.yaw))
-      cam.yaw += yawDiff * (reduce ? 1 : 0.14)
-      cam.pitch += (cam.tpitch - cam.pitch) * (reduce ? 1 : 0.14)
-      cam.zoom += (cam.tzoom - cam.zoom) * (reduce ? 1 : 0.14)
+      cam.yaw += yawDiff * ease
+      cam.pitch += (cam.tpitch - cam.pitch) * ease
+      cam.zoom += (cam.tzoom - cam.zoom) * ease
 
       hitsRef.current = renderTwinFrame({
         ctx, w, h, t,
@@ -97,22 +107,45 @@ export function TwinCore({ data, link }: { data: Board<'solid'>; link: string })
       })
 
       if (animating) {
-        t += 0.016
+        t += dt * 0.96
         raf = requestAnimationFrame(render)
       }
     }
 
     const redrawOnce = () => {
-      if (reduce || pausedRef.current) {
-        cancelAnimationFrame(raf)
+      if (!canAnimate() && !raf) {
+        lastNow = 0
         raf = requestAnimationFrame(render)
+      }
+    }
+
+    const syncLoop = () => {
+      if (disposed) return
+      if (canAnimate()) {
+        if (!raf) { lastNow = 0; raf = requestAnimationFrame(render) }
+      } else if (raf) {
+        cancelAnimationFrame(raf)
+        raf = 0
+        lastNow = 0
       }
     }
 
     resize()
     render()
-    const obs = new ResizeObserver(() => { resize(); if (reduce || pausedRef.current) render() })
+    const obs = new ResizeObserver(() => { resize(); if (!canAnimate()) render() })
     obs.observe(stage)
+    const io = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(([entry]) => {
+          inView = entry?.isIntersecting ?? true
+          syncLoop()
+        }, { threshold: 0.05 })
+      : null
+    io?.observe(stage)
+    const onVisibility = () => {
+      pageVisible = !document.hidden
+      syncLoop()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
 
     const findHit = (clientX: number, clientY: number) => {
       const rect = canvas.getBoundingClientRect()
@@ -173,7 +206,8 @@ export function TwinCore({ data, link }: { data: Board<'solid'>; link: string })
         }
       }
     }
-    const onLeave = () => {
+    const onLeave = (e?: PointerEvent) => {
+      if (e && canvas.hasPointerCapture?.(e.pointerId)) canvas.releasePointerCapture(e.pointerId)
       dragRef.current.active = false
       hoverIdRef.current = null
       setHovered(null)
@@ -204,6 +238,8 @@ export function TwinCore({ data, link }: { data: Board<'solid'>; link: string })
       disposed = true
       cancelAnimationFrame(raf)
       obs.disconnect()
+      io?.disconnect()
+      document.removeEventListener('visibilitychange', onVisibility)
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('pointerup', onUp)

@@ -7,6 +7,7 @@ import { SolidPage } from '../pages/SolidPage.tsx'
 import { failureText } from '../services/index.ts'
 import { pages } from '../types/waste.ts'
 import type { Board, Catalog, DataSource, Filter, Page, Snapshot } from '../types/waste.ts'
+import { formatBeijingTime } from '../utils/format.ts'
 import { defaults, parseRoute, routeFor } from '../utils/route.ts'
 import { Brand } from './Brand.tsx'
 import { ErrorBoundary, Failure } from './ErrorBoundary.tsx'
@@ -102,9 +103,7 @@ export function App({ source }: { source: DataSource }) {
         {pages.map(p => <a key={p} href={href(p)} aria-current={p === page ? 'page' : undefined}>{nav[p]}</a>)}
       </nav>
       {!demo && packet && <div className="source-note">
-        <time dateTime={packet.asOf}>数据截至 {new Intl.DateTimeFormat('zh-CN', {
-          timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
-        }).format(new Date(packet.asOf))}（北京时间）</time>
+        <time dateTime={packet.asOf}>数据截至 {formatBeijingTime(packet.asOf)}（北京时间）</time>
       </div>}
     </header>
     <main ref={main} tabIndex={-1} data-page={page} aria-label={titles[page]}>

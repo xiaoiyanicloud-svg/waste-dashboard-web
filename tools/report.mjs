@@ -19,7 +19,12 @@ const assetNames = (await readdir('dist/assets')).sort()
 const assets = []
 for (const name of assetNames) {
   const buf = await readFile(join('dist/assets', name))
-  assets.push({ name, bytes: buf.byteLength, gzip: gzipSync(buf).byteLength, lazyMock: /^mockSource-/.test(name) })
+  assets.push({
+    name,
+    bytes: buf.byteLength,
+    gzip: gzipSync(buf).byteLength,
+    tag: /^mockSource-/.test(name) ? '模拟数据 · 按需隔离' : /^vendor-/.test(name) ? '独立依赖 · 长效缓存' : ''
+  })
 }
 const browsers = Object.entries(results.browsers)
 const offlineBuf = await readFile('浪费统计看板-百事.html')
@@ -60,7 +65,7 @@ const perfRows = browsers.map(([id, b]) => {
 }).join('')
 
 const assetRows = assets.map(a =>
-  `<tr><td><code>assets/${esc(a.name)}</code>${a.lazyMock ? ' <span class="tag">模拟数据 · 按需隔离</span>' : ''}</td><td>${kb(a.bytes)}</td><td>${kb(a.gzip)}</td></tr>`
+  `<tr><td><code>assets/${esc(a.name)}</code>${a.tag ? ` <span class="tag">${esc(a.tag)}</span>` : ''}</td><td>${kb(a.bytes)}</td><td>${kb(a.gzip)}</td></tr>`
 ).join('')
 
 const html = `<!doctype html>
@@ -93,6 +98,7 @@ figcaption b{display:block;font-size:19px;color:#f4faff}img{width:100%;height:au
 <tbody>
 <tr><td>模块化架构</td><td>源码已拆分为 <code>app/</code>、<code>pages/</code>、<code>components/</code>、<code>charts/</code>、<code>scene/</code>、<code>services/</code>、<code>mocks/</code>、<code>config/</code>、<code>types/</code>、<code>utils/</code>、<code>styles/</code> 与 <code>assets/</code>；3D 引擎由 1,154 行单文件拆解为 6 个高内聚模块（纯计算模型 <code>buildTwinModel</code> 已纳入单测）。</td></tr>
 <tr><td>数据隔离</td><td><code>src/mocks/</code> 模拟账本通过动态 <code>import()</code> 拆分为独立异步 chunk；双浏览器实测 <code>http</code> 模式下浏览器零请求加载模拟数据 chunk。预留数据库（经后端 BFF）、Excel 导入与 MES / 生产系统适配器注册表。</td></tr>
+<tr><td>性能与缓存优化</td><td>已拆分 <code>vendor-react</code> 与 <code>vendor-zod</code> 长效缓存分包（均验证 <code>immutable</code>）；3D 引擎改用 <code>dt</code> 帧间隔归一化（兼容 30/60/120Hz 屏幕）并在切出标签页或滚出视口时自动停帧；复用模块级 <code>Intl.DateTimeFormat</code>；已接入 GitHub Actions CI（<code>.github/workflows/ci.yml</code>）。</td></tr>
 <tr><td>版本与部署</td><td>Vite 输出带内容哈希的 <code>dist/assets/*</code> 与 <code>dist/version.json</code>（版本 <code>${esc(versionInfo.version)}</code>，基线提交 <code>${esc(versionInfo.gitCommit)}</code>）；HTML 注入 <code>&lt;meta name="app-version"&gt;</code>，提供 <code>deploy/nginx.conf</code> 与 <code>deploy/web.config</code>、<code>/healthz</code> 及环境分层配置（<code>.env.*</code> 与 <code>config.js</code>）。</td></tr>
 <tr><td>功能与联动</td><td>废薯片下钻、产线切换、年 / 月 / 日、班次、检测项、图例翻页、返回与刷新恢复、键盘读图、触屏模拟及 3D 三模式（全域孪生 / 价值博弈 / 12类废料，已确认无 <code>AI 诊断</code>）全部通过。</td></tr>
 <tr><td>接口容错</td><td>验证零值、空值、非法数字、部分缺失、断点、批次隔离、过期请求、401、403、3xx SSO 跳转、请求编号透传、超时、无效 JSON、非法运行时配置和恢复重试。<code>http</code> 模式绝不回退演示数据，顶栏明确标注北京时间。</td></tr>
