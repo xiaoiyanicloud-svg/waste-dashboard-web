@@ -1,4 +1,4 @@
-# Generated and archived standalone HTML deliverables (keep files, exclude from GitHub language stats)
-浪费统计看板-百事.html linguist-generated=true
-验收报告-百事.html linguist-generated=true
+# Keep generated/archived standalone HTML deliverables, exclude from GitHub language stats
+*.html linguist-generated=true
+/index.html linguist-generated=false
 legacy/** linguist-generated=true

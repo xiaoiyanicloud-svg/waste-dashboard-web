@@ -46,4 +46,4 @@ npm run preview       # 以生产响应头与 /healthz 预览 dist/
 
 内置示例数据为全口径自洽的模拟演示账本，**严禁用于生产、绩效、财务或环保结算**。真实工厂接口、SSO 策略、业务命名/映射与品牌终审须在生产上线前由百事相关团队确认。
 
-第三方开源许可见 [THIRD-PARTY-NOTICES.txt](docs/THIRD-PARTY-NOTICES.txt)。
+第三方开源许可见 [THIRD-PARTY-NOTICES.txt](docs/THIRD-PARTY-NOTICES.txt)。仓库根目录通过 `.gitattributes` 将生成与归档的独立 HTML 交付件标记为 `linguist-generated`，避免影响 GitHub 语言占比统计。
