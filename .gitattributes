@@ -1,4 +1,0 @@
-# Keep generated/archived standalone HTML deliverables, exclude from GitHub language stats
-*.html linguist-generated=true
-/index.html linguist-generated=false
-legacy/** linguist-generated=true

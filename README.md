@@ -13,9 +13,9 @@
 ## 交付文件与入口
 
 - **生产静态产物**：运行 `npm run build` 生成 `dist/`（部署配置见 `deploy/nginx.conf`、`deploy/web.config`）。
-- **离线备用演示版**：双击 **`浪费统计看板-百事.html`**（由 `npm run build:offline` 生成的 IIFE 单文件，零外部请求）。
-- **升级前原版快照**：`legacy/浪费统计看板-百事-legacy.html`（只读归档，便于回退比对）。
-- **验收报告**：打开 **`验收报告-百事.html`** 查看双浏览器兼容性、性能指标、静态资源体积、对比度与实机截图。
+- **离线备用演示版**：从 [GitHub Releases v2.0.0](https://github.com/xiaoiyanicloud-svg/waste-dashboard-web/releases/tag/v2.0.0) 下载 `pepsico-waste-dashboard-v2.0.0-offline.html`（或本地运行 `npm run build:offline` 生成 `浪费统计看板-百事.html`，双击即用，零外部请求）。
+- **升级前原版快照**：从 [GitHub Releases v2.0.0](https://github.com/xiaoiyanicloud-svg/waste-dashboard-web/releases/tag/v2.0.0) 下载 `pepsico-waste-dashboard-v1-legacy.html`。
+- **验收报告**：从 [GitHub Releases v2.0.0](https://github.com/xiaoiyanicloud-svg/waste-dashboard-web/releases/tag/v2.0.0) 下载 `pepsico-waste-dashboard-v2.0.0-acceptance-report.html`（含双浏览器兼容性、性能指标、静态资源体积、对比度与实机截图）。
 
 ## 文档索引
 
@@ -46,4 +46,4 @@ npm run preview       # 以生产响应头与 /healthz 预览 dist/
 
 内置示例数据为全口径自洽的模拟演示账本，**严禁用于生产、绩效、财务或环保结算**。真实工厂接口、SSO 策略、业务命名/映射与品牌终审须在生产上线前由百事相关团队确认。
 
-第三方开源许可见 [THIRD-PARTY-NOTICES.txt](docs/THIRD-PARTY-NOTICES.txt)。仓库根目录通过 `.gitattributes` 将生成与归档的独立 HTML 交付件标记为 `linguist-generated`，避免影响 GitHub 语言占比统计。
+第三方开源许可见 [THIRD-PARTY-NOTICES.txt](docs/THIRD-PARTY-NOTICES.txt)。

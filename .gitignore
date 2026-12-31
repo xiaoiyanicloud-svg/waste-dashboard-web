@@ -8,3 +8,7 @@ artifacts/
 !.env.development
 !.env.production
 .DS_Store
+# Standalone HTML deliverables are published via GitHub Releases (kept locally)
+浪费统计看板-百事.html
+验收报告-百事.html
+legacy/
